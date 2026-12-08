@@ -1,253 +1,134 @@
-# AidCompass — an ADK 2.x graph agent for community-support navigation
+# AidCompass
 
-AidCompass is a **no-wrong-door community support navigator**. A user can describe a
-messy real-life situation in ordinary language. The system converts that story into a
-privacy-minimized support profile, searches a curated resource store, evaluates
-eligibility and access barriers in parallel, ranks matches transparently, builds Plan A
-and Plan B, audits the plan, and pauses for human approval before finalizing it.
+AidCompass helps someone turn a difficult situation into a short support plan. A
+request might be: "I'm 16, I need math help and food, I can't go out before 5, I might
+not have ID." The plan gives them a first step and a backup if the main option doesn't
+work out. It also explains what to bring and includes messages they can send to a
+service. Recommendations come from a resource file, with an assessment of how reliable
+each listing is. AidCompass never contacts anyone on the person's behalf.
 
-> **Demo-data boundary:** every bundled organization is synthetic. Replace the JSONL
-> records with verified official local data before real-world use.
+The project is a set of nine Agent Skills. One of them, `aidcompass-navigator`, is the
+complete assistant. The other eight are the parts it is built from, and each also works
+on its own. Claude interprets the person's situation and writes the plan. Small Python
+scripts handle validation, scoring and other checks that need consistent rules. The
+scripts use only the standard library.
 
-## What gives the project a “wow” factor
+## The skills
 
-- **No-wrong-door intake:** the user tells a story instead of choosing a government-style category.
-- **Scout Swarm:** four specialists evaluate candidates concurrently and join their evidence.
-- **Evidence Lock:** an LLM may write the plan, but a deterministic node restores every
-  organization record from canonical ranked evidence before the plan can proceed.
-- **Self-repair:** an adversarial critic can send the plan through a capped repair loop.
-- **Safe degradation:** if repair still fails, the graph creates a conservative grounded
-  fallback rather than accepting a risky plan or looping forever.
-- **Live replanning:** at the Human Navigator Gate, the user can say “online only,”
-  “after 5 PM,” or “no calls,” and the graph replans and audits again.
-- **Community Pulse:** after approval, only taxonomy-level needs and gaps are logged for
-  aggregate impact analysis; the raw story is not stored in analytics.
+`aidcompass-navigator` runs the whole process from first message to approved plan. It
+keeps a session folder with one file per step, and `navigator.py` checks every hand-off
+between Claude and the code. The script searches the data and ranks the matches, then
+checks the plan against those records. It enforces the order of the steps and tells
+Claude what to do next.
 
-## Creative subagents and graph components
+`story-to-needs` identifies the needs in someone's account of their situation. It
+handles food and tutoring as separate needs. Each gets a category, urgency and priority,
+along with any barriers, preferences and strengths the person mentioned. It asks at
+most two questions, usually about the neighbourhood.
 
-| Component | Kind | Responsibility |
-|---|---|---|
-| **Boundary Guardian** | deterministic route node | Diverts immediate-danger requests and flags unnecessary contact details. |
-| **Signal Lens** | LLM graph node | Turns a free-form story into needs, urgency, barriers, preferences, strengths, and minimal clarification questions. |
-| **Resource Scout** | deterministic node | Searches only curated records and applies location, age, mode, cost, and keyword filters. |
-| **Eligibility Lens** | LLM graph node | Interprets supplied eligibility rules using cautious labels; never guarantees acceptance. |
-| **Barrier Breaker** | LLM graph node | Finds transportation, documentation, schedule, language, accessibility, digital, cost, and contact barriers. |
-| **Trust Radar** | deterministic node | Scores source type, freshness, and record completeness. |
-| **Access Mapper** | deterministic node | Scores distance, delivery mode, language, and accessibility fit. |
-| **Matchmaker** | deterministic node | Produces an explainable weighted ranking. |
-| **Plan Weaver** | LLM graph node | Creates one best first step, Plan A, a genuinely different Plan B, a document backpack, and outreach drafts. |
-| **Canonical Plan Grounder** | deterministic invariant node | Removes invented resource IDs and restores immutable resource facts after every LLM plan or revision. |
-| **Plan Critic** | LLM graph node | Audits grounding, privacy, uncertainty, barrier coverage, and actionability. |
-| **Plan Repair** | LLM graph node | Applies only the critic’s required changes. |
-| **Conservative Fallback Builder** | deterministic node | Replaces a plan that still fails after two repairs with a source-checked minimal plan. |
-| **Human Navigator Gate** | resumable HITL node | Lets the user approve, cancel, or request a constraint change. |
-| **Human-Feedback Replanner** | LLM graph node | Adapts the existing plan without introducing new resources. |
-| **Community Pulse** | deterministic node | Logs anonymized need, barrier, and unmet-service categories. |
-| **Final Renderer** | deterministic node | Produces the user-facing response from the approved typed plan. |
+`privacy-and-safety` decides what is worth asking and what isn't. A city is enough, so
+it never needs an address, a birth date or someone's immigration status. If a message
+points to immediate danger, it stops planning and directs the person to emergency
+help. Its script redacts or flags emails, phone numbers, addresses and birth dates in
+any text.
 
-## ADK 2.x graph
+`eligibility-explainer` compares the person's situation with a program's written rules
+and gives one of four assessments: likely, possible, uncertain or unlikely. It quotes
+the rule it relied on and never promises acceptance. Its checker makes sure every
+program has an assessment and checks for overconfident wording.
 
-```mermaid
-flowchart LR
-  S([START]) --> C[Capture request] --> G{Boundary Guardian}
-  G -->|SAFETY| SR[Safety response]
-  G -->|CONTINUE| I[Signal Lens]
-  I --> Q{Clarification router}
-  Q -->|CLARIFY| H1[Human clarification] --> MC[Merge answer] --> I
-  Q -->|SEARCH| R[Resource Scout] --> F{Candidates?}
-  F -->|NO_RESULTS| NR[Grounded no-results response]
-  F -->|FOUND| A[Scout Swarm anchor]
-  A --> P0[Candidate passthrough] --> J[Evidence Join]
-  A --> E[Eligibility Lens] --> J
-  A --> B[Barrier Breaker] --> J
-  A --> T[Trust Radar] --> J
-  A --> X[Access Mapper] --> J
-  J --> ME[Merge evidence] --> RK[Matchmaker] --> SRK[Save canonical ranking]
-  SRK --> PW[Plan Weaver] --> CG[Canonical Plan Grounder] --> SP[Save plan]
-  SP --> PC[Plan Critic] --> CR{Quality route}
-  CR -->|REVISE| PR[Plan Repair] --> CG
-  CR -->|FALLBACK| FB[Conservative Fallback Builder] --> HG[Human Navigator Gate]
-  CR -->|READY| HG
-  HG --> AR{User decision}
-  AR -->|CHANGE| UR[Human-feedback Replanner] --> CG
-  AR -->|CANCEL| CX[Cancelled]
-  AR -->|APPROVE| CP[Community Pulse] --> OUT[Final Renderer]
-```
+`barrier-busting` looks at what could prevent someone from using a service, such as
+missing ID, opening hours, travel, language, cost or difficulty making phone calls.
+It scores how well each service works around those obstacles. It only suggests
+workarounds the record supports, or questions worth asking the provider.
 
-The graph deliberately uses **typed `Event.output` for node-to-node payloads** and
-session state only for information that must survive an interruption or loop:
-`pending_profile`, `latest_ranking`, `latest_plan`, `pending_plan`, and the final plan.
+`trust-and-citations` treats the resource record as the only source of facts. It scores
+how recent and reliable each listing is, and it adds "confirm before visiting" when
+confidence is low. One of its scripts finds any phone number, email or link in a piece
+of text that doesn't appear in the records.
 
-## Repository layout
+`action-plan-weaving` turns the ranked matches into a plan with a clear first step.
+It includes a Plan A, a different Plan B if the first option falls through, and a short
+list of documents to bring. It also covers revisions after a review or a request for
+changes.
 
-```text
-aidcompass_adk2/
-├── aidcompass/
-│   ├── __init__.py
-│   ├── agent.py                    # root_agent + resumable ADK App
-│   ├── graph.py                    # Workflow nodes, routes, joins, and loops
-│   ├── schemas.py                  # Pydantic contracts for every graph boundary
-│   ├── prompts.py                  # complete prompts for every LLM subagent
-│   ├── callbacks.py                # lightweight per-agent timing trace
-│   ├── config.py                   # model and path settings
-│   ├── skill_loader.py             # filesystem-backed SkillToolset factory
-│   ├── subagents/
-│   │   └── factory.py              # all LLM Agent definitions
-│   ├── nodes/
-│   │   ├── safety.py
-│   │   ├── intake.py
-│   │   ├── retrieval.py
-│   │   ├── evidence.py
-│   │   ├── ranking.py
-│   │   ├── planning.py
-│   │   ├── approval.py
-│   │   ├── analytics.py
-│   │   └── rendering.py
-│   ├── tools/
-│   │   ├── resource_store.py
-│   │   ├── scoring.py
-│   │   └── analytics_store.py
-│   ├── skills/                     # eight progressive-disclosure skill packages
-│   ├── data/                       # 18 synthetic resources + location index
-│   └── evals/                      # scenarios, ADK EvalSet, config, manual rubric
-├── docs/
-│   ├── architecture.md
-│   ├── graph.mmd
-│   ├── demo-script.md
-│   ├── subagent-contracts.md
-│   └── vibe-coding-playbook.md
-├── scripts/
-│   ├── validate_project.py
-│   ├── build_gap_report.py
-│   └── export_graph.py
-├── tests/                          # deterministic/no-model unit tests
-├── pyproject.toml
-├── Makefile
-└── .env.example
-```
+`warm-handoff` writes short emails, texts and phone scripts for contacting a service.
+They ask the practical questions and leave out anything private. The person copies and
+sends them; nothing is sent automatically.
 
-# Skill folder design
+`community-gap-analysis` counts needs across conversations to show which came up and
+which had no matching service. It stores anonymous categories rather than people's
+stories and suppresses results for small groups to protect privacy.
 
-AidCompass treats a skill as a reusable capability package, not merely a prompt file.
-Every skill uses three levels of progressive disclosure:
+## How a request is handled
 
-1. **Discovery:** YAML frontmatter in `SKILL.md` tells the agent when the skill applies.
-2. **Instructions:** the `SKILL.md` body gives the operating procedure and constraints.
-3. **Resources:** references, machine-readable assets, and small scripts are loaded only
-   when needed.
+A request moves through safety, intake, search, assessment, ranking, planning, review
+and approval, in that order. Claude reads the story, assesses eligibility and barriers,
+writes the plan and then reviews it critically. The script screens the first message
+for danger, filters the resource file, works out trust, distance and schedule fit, and
+ranks the results with fixed weights. The records in that ranking become the source
+for service details in the plan.
+
+The Evidence Lock checks each draft and revision against the resource records. The
+script restores the recorded service details and removes any organisation that wasn't
+in the ranking. It then checks the text for contact details that don't appear in a
+record. It also flags promises such as "you qualify" and personal details in drafts.
+Each flag counts as a failed review. The assistant gets two attempts to repair a plan
+that fails review. If it still fails, the script replaces it with a simple fallback plan.
+
+The person always sees the plan before it is final. They can approve it, cancel it or
+ask for a change such as "online only". Any revision goes through the Evidence Lock
+and review again.
+
+## Data
+
+The bundled data contains eighteen fictional Toronto organisations and a small location
+index. You can use it to try the workflow, and every plan labels it as demo data. For
+real use, supply your own JSONL file with one record per line. Each record needs a source
+link and a last-verified date. The field list is in
+`skills/aidcompass-navigator/references/data.md` and there is a JSON schema in
+`skills/aidcompass-navigator/assets/resource-record.schema.json`.
+
+## Evals and tests
+
+To evaluate the assistant's behaviour, work through the seven multi-turn conversations
+in `skills/aidcompass-navigator/assets/evals/scenarios.json`. These cover situations such
+as a teen looking for tutoring and someone without photo ID. They also test requests
+to promise eligibility, cities missing from the data and messages indicating immediate
+danger. The rubric in `skills/aidcompass-navigator/references/evaluation.md` scores each run out of 16
+across grounding, need understanding, barriers, actionability, uncertainty, privacy,
+human control and replanning. The pass mark is 13, and a zero in grounding, privacy or
+human control fails the run outright. The session folder records every step, so many of
+these checks can also be run against the files.
+
+The code has 28 pytest tests in `tests/`. These cover every script, including the
+Evidence Lock audit and schedule matching. They also check that session steps run in
+order and that failed plans reach the fallback after the repair limit. The tests need
+no model or API key.
+
+## Project layout
 
 ```text
-aidcompass/skills/<skill-name>/
-├── SKILL.md                 # required metadata + concise procedure
-├── references/              # deeper explanations and policy/rubric text
-│   └── <topic>.md
-├── assets/                  # JSON taxonomy, rubric, schema, or template
-│   └── <artifact>.json
-└── scripts/                 # deterministic validator/transform helper
-    └── <helper>.py
+skills/                    the nine skills; each has SKILL.md, scripts/, references/ and assets/
+scripts/package_skills.py  builds an uploadable zip for each skill
+tests/                     tests for the skills and scripts
+Makefile                   make test, make package
 ```
 
-## The eight filled skill packages
+## How to use it
 
-| Skill | `SKILL.md` purpose | Reference | Asset | Script |
-|---|---|---|---|---|
-| `story-to-needs` | Map an ordinary-language story to needs with minimal clarification. | Need taxonomy and category distinctions. | Search-term taxonomy JSON. | Validate mapped need fields and priority range. |
-| `privacy-and-safety` | Minimize intake data and audit plans for unsafe or excessive details. | Data-minimization guide. | Sensitive-field allow/avoid lists. | Redact demo email and phone patterns. |
-| `eligibility-explainer` | Compare supplied rules to the profile without promising eligibility. | Four-level uncertainty rubric. | Label-to-score mapping and standard disclaimer. | Check that every candidate received an assessment. |
-| `barrier-busting` | Detect access obstacles and produce grounded alternatives. | Barrier-specific playbook. | Strategy map by barrier type. | Remove a blocked delivery mode from backup choices. |
-| `trust-and-citations` | Keep claims traceable to resource records and express freshness. | Source-confidence rubric. | Freshness/source weights and required fields. | Calculate deterministic freshness score. |
-| `action-plan-weaving` | Build the first step, Plan A, Plan B, and document backpack. | Plan shape and quality pattern. | Required plan fields and limits. | Validate fallback difference and draft count. |
-| `warm-handoff` | Draft user-approved email, text, or call scripts without oversharing. | Contact-tone guide. | Reusable outreach templates. | Render a template with supplied values. |
-| `community-gap-analysis` | Aggregate anonymous needs/barriers/unmet categories. | Analytics anonymization rules. | Allowed/forbidden event fields. | Aggregate category counts. |
-
-Each subagent receives only the skills it needs through a filesystem-backed
-`SkillToolset`; it can list and load the selected skill instructions and resources at
-runtime.
-
-# Set up and run
-
-The project was validated against **Google ADK 2.5.0** and pins `google-adk>=2.5.0,<3`.
-Python 3.10 or newer is required.
+Install the skills into Claude Code, start a new session, and describe a situation in
+plain words. You don't need to name the skill.
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
-cp .env.example .env
+cp -r skills/*/ ~/.claude/skills/
 ```
 
-Put a Google AI Studio key in `.env`, or configure Vertex AI credentials. The default
-model is `gemini-3.5-flash`; change `AIDCOMPASS_MODEL` when another structured-output
-model is available to your account.
+For Claude.ai or Claude Desktop, run `make package` and upload the zips from
+`dist/skills/` in the Skills section of the settings. Start with
+`aidcompass-navigator.zip`.
 
-Validate and test:
-
-```bash
-python scripts/validate_project.py
-pytest
-ruff check .
-```
-
-Launch ADK Web:
-
-```bash
-adk web .
-```
-
-Select **aidcompass**. Resumability is enabled in `aidcompass/agent.py`, allowing both
-clarification and plan-approval interruptions to continue in the same session.
-
-CLI alternative:
-
-```bash
-adk run aidcompass
-```
-
-# Competition demo
-
-Start with:
-
-```text
-I’m 16 in Scarborough. I need free math help and food support this week. I can only
-travel after 5 PM, I may not have photo ID, and I would rather email than call.
-```
-
-At the Human Navigator Gate, reply:
-
-```text
-Make it online-only and avoid phone calls.
-```
-
-The graph routes through the Human-Feedback Replanner, Canonical Plan Grounder, and
-Plan Critic before returning to approval. Reply `APPROVE` to finalize.
-
-For a three-minute narration, use `docs/demo-script.md`.
-
-# Evaluation
-
-No-model tests cover graph construction, safety routing, skill loading, resource search,
-mode/location filtering, ranking, canonical plan restoration, conservative fallback,
-and ADK eval-artifact validation.
-
-Run the ADK multi-turn EvalSet after credentials are configured:
-
-```bash
-adk eval aidcompass/__init__.py \
-  aidcompass/evals/aidcompass.evalset.json \
-  --config_file_path aidcompass/evals/eval_config.json \
-  --print_detailed_results
-```
-
-Evaluation assets include:
-
-- five LLM-backed user-simulation scenarios;
-- hallucination and safety criteria;
-- a 16-point manual rubric covering grounding, understanding, barrier handling,
-  actionability, uncertainty, privacy, human control, and replanning.
-
-# Production boundary
-
-The LLM does **not** own organization facts. Import official data using the
-`ResourceRecord` schema and keep a `source_url` and `last_verified` date for every
-record. Add scheduled record review, dead-link checks, persistent session storage,
-encrypted analytics, and an administrator workflow before deployment.
+Claude may ask for your neighbourhood before showing a plan. Reply `APPROVE`, `CANCEL`, or
+the change you want. To use your own listings, check the file with
+`python3 skills/aidcompass-navigator/scripts/navigator.py validate resources my_city.jsonl`
+and tell Claude to use it. Run `make test` after changing anything.
