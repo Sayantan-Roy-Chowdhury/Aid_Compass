@@ -1,0 +1,103 @@
+{
+  "matches": [
+    {
+      "resource_id": "edu_northstar_001",
+      "fit_score": 0.85,
+      "barriers_addressed": [
+        "Open until 8 PM Mon/Wed (schedule)",
+        "Email contact listed (contact anxiety)"
+      ],
+      "remaining_barriers": [
+        "Student information requested if available"
+      ],
+      "practical_workarounds": [
+        "Use the email draft instead of calling."
+      ]
+    },
+    {
+      "resource_id": "edu_quietspace_002",
+      "fit_score": 0.55,
+      "barriers_addressed": [
+        "No documents listed"
+      ],
+      "remaining_barriers": [
+        "Closes 7:30 PM on weekdays"
+      ],
+      "practical_workarounds": [
+        "Arrive shortly after 5 PM on Tue/Thu."
+      ]
+    },
+    {
+      "resource_id": "food_eastview_003",
+      "fit_score": 0.6,
+      "barriers_addressed": [
+        "Open until 6 PM Tue/Thu"
+      ],
+      "remaining_barriers": [
+        "Intake confirmation is by phone",
+        "Proof of address requested if available"
+      ],
+      "practical_workarounds": [
+        "Email intake to ask whether alternatives to proof of address are accepted."
+      ]
+    },
+    {
+      "resource_id": "study_online_018",
+      "fit_score": 0.95,
+      "barriers_addressed": [
+        "Online 6-9 PM Mon-Thu (schedule, travel)",
+        "No documents; nickname is enough (documents)",
+        "Email-only contact (contact anxiety)"
+      ],
+      "remaining_barriers": [],
+      "practical_workarounds": []
+    },
+    {
+      "resource_id": "food_harbour_004",
+      "fit_score": 0.8,
+      "barriers_addressed": [
+        "Open daily until 9 PM (schedule)",
+        "No registration listed (documents)"
+      ],
+      "remaining_barriers": [
+        "Stock changes during the day"
+      ],
+      "practical_workarounds": [
+        "Check the listed source for current stock first."
+      ]
+    },
+    {
+      "resource_id": "food_weekend_005",
+      "fit_score": 0.5,
+      "barriers_addressed": [
+        "Friday pickup until 7 PM"
+      ],
+      "remaining_barriers": [
+        "Delivery must be confirmed by phone"
+      ],
+      "practical_workarounds": [
+        "Use pickup rather than delivery to avoid a call."
+      ]
+    },
+    {
+      "resource_id": "mentor_exchange_016",
+      "fit_score": 0.6,
+      "barriers_addressed": [
+        "Evening sessions 5-8 PM"
+      ],
+      "remaining_barriers": [
+        "Registration form required"
+      ],
+      "practical_workarounds": []
+    },
+    {
+      "resource_id": "digital_library_010",
+      "fit_score": 0.4,
+      "barriers_addressed": [],
+      "remaining_barriers": [
+        "Not a tutoring service"
+      ],
+      "practical_workarounds": []
+    }
+  ]
+}

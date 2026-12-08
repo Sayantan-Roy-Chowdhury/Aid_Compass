@@ -1,0 +1,41 @@
+{
+  "headline": "Free evening math help and food support this week",
+  "best_first_step": {
+    "order": 1,
+    "action": "Email Northstar Youth Learning Hub to ask whether you can join a Monday or Wednesday evening math session this week.",
+    "reason": "It is the strongest match: free, open until 8 PM, takes email, and serves ages 13 to 18.",
+    "resource_id": "edu_northstar_001",
+    "timing": "Today"
+  },
+  "selected_resources": ["edu_northstar_001", "food_harbour_004", "study_online_018"],
+  "plan_a": {
+    "title": "Evening tutoring plus same-day food",
+    "purpose": "Get math help at Northstar and pick up food from Harbour Community Fridge, both after 5 PM.",
+    "resource_ids": ["edu_northstar_001", "food_harbour_004"],
+    "steps": [
+      {"order": 1, "action": "Send the email draft to Northstar.", "reason": "Confirms a seat without a phone call.", "resource_id": "edu_northstar_001", "timing": "Today"},
+      {"order": 2, "action": "Check the Harbour Community Fridge source page, then visit before 9 PM.", "reason": "No registration is listed, so no ID is needed, but stock changes through the day.", "resource_id": "food_harbour_004", "timing": "This week, evening"}
+    ],
+    "use_when": "Use this if you can travel in the evening and Northstar has space."
+  },
+  "plan_b": {
+    "title": "Online-only backup for tutoring",
+    "purpose": "Join StudyNow Online Tutoring Room from home if Northstar is full or travel falls through.",
+    "resource_ids": ["study_online_018"],
+    "steps": [
+      {"order": 1, "action": "Email StudyNow to ask how to join a 6-9 PM drop-in.", "reason": "Online, evening, and a first name or nickname is enough.", "resource_id": "study_online_018", "timing": "Mon-Thu evening"}
+    ],
+    "use_when": "Use this if Northstar is full, or you can't get there."
+  },
+  "document_backpack": ["Student card or school information, if available (not required at the fridge or StudyNow)"],
+  "contact_drafts": [
+    {"resource_id": "edu_northstar_001", "channel": "email", "subject": "Question about evening math tutoring", "body": "Hello, I am interested in your free evening math tutoring. Is there space this week on Monday or Wednesday, and is there anything I should bring? Thank you."},
+    {"resource_id": "study_online_018", "channel": "email", "subject": "Joining an online study session", "body": "Hello, I would like to join an evening online math session. How do I join, and is there anything I need first? Thank you."}
+  ],
+  "confidence_notes": [
+    "Records are marked medium source confidence: confirm hours and availability before going.",
+    "Eligibility labels are estimates; each organization makes the final decision."
+  ],
+  "shareable_summary": "A student in Scarborough is looking for free evening math tutoring and food support this week. The plan starts with an email to Northstar Youth Learning Hub, uses Harbour Community Fridge for food, and keeps StudyNow Online Tutoring Room as an online backup.",
+  "revision_count": 0
+}

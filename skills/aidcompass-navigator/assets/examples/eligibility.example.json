@@ -1,0 +1,74 @@
+{
+  "assessments": [
+    {
+      "resource_id": "edu_northstar_001",
+      "label": "likely",
+      "reasons": [
+        "Record: open to students ages 13 to 18 who live or attend school in Toronto; profile is 13-17 in Scarborough."
+      ],
+      "missing_information": []
+    },
+    {
+      "resource_id": "edu_quietspace_002",
+      "label": "likely",
+      "reasons": [
+        "Record: drop-in with no registration listed; ages 12-24 covers the profile."
+      ],
+      "missing_information": []
+    },
+    {
+      "resource_id": "food_eastview_003",
+      "label": "possible",
+      "reasons": [
+        "Record: serves residents of Scarborough and East Toronto."
+      ],
+      "missing_information": [
+        "Record says to call to confirm current intake."
+      ]
+    },
+    {
+      "resource_id": "study_online_018",
+      "label": "likely",
+      "reasons": [
+        "Record: open to learners ages 12 to 20 in Toronto; a first name or nickname is sufficient."
+      ],
+      "missing_information": []
+    },
+    {
+      "resource_id": "food_harbour_004",
+      "label": "likely",
+      "reasons": [
+        "Record: no registration requirement is listed."
+      ],
+      "missing_information": []
+    },
+    {
+      "resource_id": "food_weekend_005",
+      "label": "possible",
+      "reasons": [
+        "Record: pickup is open during listed hours."
+      ],
+      "missing_information": [
+        "Delivery must be confirmed by phone."
+      ]
+    },
+    {
+      "resource_id": "mentor_exchange_016",
+      "label": "possible",
+      "reasons": [
+        "Record: Toronto youth ages 13 to 21."
+      ],
+      "missing_information": [
+        "Guardian consent may apply to some activities."
+      ]
+    },
+    {
+      "resource_id": "digital_library_010",
+      "label": "uncertain",
+      "reasons": [
+        "Record is a digital-access lab; math help is not listed."
+      ],
+      "missing_information": []
+    }
+  ]
+}

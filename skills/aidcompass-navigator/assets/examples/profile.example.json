@@ -1,0 +1,57 @@
+{
+  "safe_summary": "Teen in Scarborough needs free math help and food support this week; evenings only, may lack photo ID, prefers email.",
+  "location_text": "Scarborough",
+  "age_band": "13_17",
+  "needs": [
+    {
+      "category": "education_support",
+      "statement": "Free math tutoring",
+      "urgency": "this_week",
+      "priority": 3,
+      "confidence": 0.9,
+      "keywords": [
+        "math",
+        "tutoring"
+      ]
+    },
+    {
+      "category": "food_support",
+      "statement": "Food support this week",
+      "urgency": "this_week",
+      "priority": 4,
+      "confidence": 0.9,
+      "keywords": [
+        "groceries",
+        "food"
+      ]
+    }
+  ],
+  "barriers": [
+    {
+      "barrier": "schedule",
+      "statement": "Only after 5 PM",
+      "severity": 3
+    },
+    {
+      "barrier": "documents",
+      "statement": "May not have photo ID",
+      "severity": 3
+    },
+    {
+      "barrier": "contact_anxiety",
+      "statement": "Prefers email over calls",
+      "severity": 2
+    }
+  ],
+  "preferences": {
+    "preferred_times": [
+      "after 5 PM"
+    ]
+  },
+  "strengths": [
+    "Comfortable with email"
+  ],
+  "privacy_notes": [
+    "User included an email address; it was not carried into the profile."
+  ]
+}

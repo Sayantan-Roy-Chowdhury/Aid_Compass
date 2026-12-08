@@ -1,0 +1,43 @@
+{
+  "transportation": [
+    "online",
+    "phone",
+    "delivery",
+    "closer location"
+  ],
+  "documents": [
+    "no listed documents",
+    "ask about alternatives"
+  ],
+  "schedule": [
+    "evening",
+    "weekend",
+    "remote"
+  ],
+  "language": [
+    "listed language match",
+    "ask about interpretation"
+  ],
+  "accessibility": [
+    "listed accommodation only"
+  ],
+  "contact_anxiety": [
+    "email draft",
+    "text draft",
+    "phone script"
+  ],
+  "digital_access": [
+    "phone",
+    "in person",
+    "pair with a digital-access resource"
+  ],
+  "cost": [
+    "listed as free",
+    "low cost",
+    "never infer hidden fees"
+  ],
+  "childcare": [
+    "listed child-friendly features only",
+    "ask the organization"
+  ]
+}

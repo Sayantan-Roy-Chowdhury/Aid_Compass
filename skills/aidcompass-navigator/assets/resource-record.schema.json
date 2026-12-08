@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AidCompass resource record (one line of the JSONL store)",
+  "type": "object",
+  "required": ["resource_id", "name", "description", "categories", "delivery_modes", "source_url", "last_verified"],
+  "properties": {
+    "resource_id": {"type": "string"},
+    "name": {"type": "string"},
+    "description": {"type": "string"},
+    "categories": {"type": "array", "minItems": 1, "items": {"enum": ["food_support", "education_support", "youth_programs", "employment_support", "health_wellness", "housing_navigation", "legal_information", "newcomer_support", "transportation_support", "digital_access", "family_support", "disability_support", "other"]}},
+    "keywords": {"type": "array", "items": {"type": "string"}},
+    "service_areas": {"type": "array", "items": {"type": "string"}},
+    "address": {"type": ["string", "null"]},
+    "latitude": {"type": ["number", "null"]},
+    "longitude": {"type": ["number", "null"]},
+    "delivery_modes": {"type": "array", "items": {"enum": ["in_person", "online", "phone", "delivery"]}},
+    "cost": {"enum": ["free", "low_cost", "paid", "unknown"], "default": "unknown"},
+    "min_age": {"type": ["integer", "null"]},
+    "max_age": {"type": ["integer", "null"]},
+    "eligibility_rules": {"type": "array", "items": {"type": "string"}},
+    "documents_required": {"type": "array", "items": {"type": "string"}},
+    "languages": {"type": "array", "items": {"type": "string"}, "default": ["English"]},
+    "accessibility": {"type": "array", "items": {"type": "string"}},
+    "hours": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+    "contact": {"type": "object", "properties": {"phone": {"type": ["string", "null"]}, "email": {"type": ["string", "null"]}, "website": {"type": ["string", "null"]}}},
+    "source_url": {"type": "string"},
+    "source_kind": {"enum": ["official", "directory", "community", "demo"], "default": "demo"},
+    "last_verified": {"type": "string", "format": "date"},
+    "capacity_status": {"enum": ["available", "limited", "waitlist", "unknown"], "default": "unknown"},
+    "is_demo": {"type": "boolean", "default": true}
+  }
+}

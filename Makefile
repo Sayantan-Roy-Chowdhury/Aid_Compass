@@ -1,20 +1,7 @@
-.PHONY: setup test validate web run gap-report
-
-setup:
-	python -m venv .venv
-	.venv/bin/pip install -e ".[dev]"
+.PHONY: test package
 
 test:
-	pytest
+	python3 -m pytest tests
 
-validate:
-	python scripts/validate_project.py
-
-web:
-	adk web .
-
-run:
-	adk run aidcompass
-
-gap-report:
-	python scripts/build_gap_report.py
+package:
+	python3 scripts/package_skills.py
